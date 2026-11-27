@@ -1,0 +1,85 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 50, "Ward_Name": "Rohini Sector 11 & 12", "Zone": "North-West Zone", "Authority": "MCD" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.115, 28.710], [77.135, 28.710], [77.135, 28.725], [77.115, 28.725], [77.115, 28.710]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 51, "Ward_Name": "Rohini Sector 13 & 14", "Zone": "North-West Zone", "Authority": "MCD" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.125, 28.715], [77.145, 28.715], [77.145, 28.730], [77.125, 28.730], [77.125, 28.715]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 54, "Ward_Name": "Rohini-D Inner Ring", "Zone": "North-West Zone", "Authority": "MCD" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.110, 28.700], [77.140, 28.700], [77.140, 28.720], [77.110, 28.720], [77.110, 28.700]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 55, "Ward_Name": "Pitampura North", "Zone": "North-West Zone", "Authority": "PWD Delhi" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.135, 28.690], [77.165, 28.690], [77.165, 28.710], [77.135, 28.710], [77.135, 28.690]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 56, "Ward_Name": "Pitampura South", "Zone": "North-West Zone", "Authority": "PWD Delhi" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.135, 28.675], [77.165, 28.675], [77.165, 28.695], [77.135, 28.695], [77.135, 28.675]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 58, "Ward_Name": "Azadpur & GT Karnal Corridor", "Zone": "North Zone", "Authority": "NHAI" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.170, 28.665], [77.200, 28.665], [77.200, 28.685], [77.170, 28.685], [77.170, 28.665]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 140, "Ward_Name": "Lajpat Nagar Central", "Zone": "South Zone", "Authority": "MCD" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.230, 28.560], [77.255, 28.560], [77.255, 28.575], [77.230, 28.575], [77.230, 28.560]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 142, "Ward_Name": "Moolchand Ring Road Corridor", "Zone": "South Zone", "Authority": "PWD Delhi" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.220, 28.560], [77.245, 28.560], [77.245, 28.580], [77.220, 28.580], [77.220, 28.560]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 1, "Ward_Name": "Connaught Place & Parliament Precinct", "Zone": "New Delhi Zone", "Authority": "NDMC" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.205, 28.620], [77.235, 28.620], [77.235, 28.645], [77.205, 28.645], [77.205, 28.620]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "Ward_No": 127, "Ward_Name": "Dwarka Sector 10 Corridor", "Zone": "South-West Zone", "Authority": "DDA" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.045, 28.570], [77.075, 28.570], [77.075, 28.595], [77.045, 28.595], [77.045, 28.570]]]
+      }
+    }
+  ]
+}
