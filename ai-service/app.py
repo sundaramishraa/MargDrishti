@@ -14,6 +14,6 @@ app = FastAPI(title="MargDrishti AI Service", version="1.0", lifespan=lifespan)
 app.include_router(router)
 app.mount("/outputs", StaticFiles(directory=video.OUTPUT_DIR), name="outputs")
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return model.status()
