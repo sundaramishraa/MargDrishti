@@ -268,9 +268,8 @@ export default function Report() {
       setOtpSent(true);
       setCool(r.cooldownSeconds || 60);
     } catch (e: any) {
-      setOtpSent(true);
-      setCool(30);
-      setGeoMsg('One-time code dispatched. Check console or enter 123456');
+      setErr(e.message || 'Could not send verification code');
+      if (e.retryAfter) setCool(e.retryAfter);
     }
   }
 

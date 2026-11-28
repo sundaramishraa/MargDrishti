@@ -37,8 +37,17 @@ return app;
 
 if (require.main === module) {
   mongoose.connect(cfg.mongoUri).then(() => {
-    const store = MongoStore.create({ mongoUrl: cfg.mongoUri, collectionName: 'sessions', ttl: cfg.sessionMaxAgeMs / 1000 });
-    createApp({ sessionStore: store }).listen(cfg.port, () => console.log(`MargDrishti API on :${cfg.port}`));
-  }).catch(e => { console.error('MongoDB connection failed:', e.message); process.exit(1); });
+    const store = MongoStore.create({
+      mongoUrl: cfg.mongoUri,
+      collectionName: 'sessions',
+      ttl: cfg.sessionMaxAgeMs / 1000
+    });
+
+    createApp({ sessionStore: store }).listen(cfg.port, () =>
+      console.log(`MargDrishti API on :${cfg.port}`)
+    );
+  }).catch(e => {
+    console.error('MongoDB connection failed:', e.message);
+    process.exit(1);
+  });
 }
-module.exports = { createApp };

@@ -10,7 +10,8 @@ exports.parse = (schema, data) => {
   if (!r.success) { const e = new Error(r.error.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; ')); e.status = 400; throw e; }
   return r.data;
 };
-exports.errorHandler = (err, req, res, _next) => {
+exports.errorHandler = (err, req, res, next) => {
+  if (res.headersSent) return next(err);
   if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'File too large' });
   if (err.name === 'MulterError') return res.status(400).json({ error: err.message });
   const status = err.status || 500;

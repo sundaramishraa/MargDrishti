@@ -1,14 +1,42 @@
 const nodemailer = require('nodemailer');
 const cfg = require('../config');
 let tx;
-const configured = () => cfg.smtp.host && cfg.smtp.user && cfg.smtp.pass;
+const smtpConfigured = () => cfg.smtp.host && cfg.smtp.user && cfg.smtp.pass;
 function transport() {
   if (!tx) tx = nodemailer.createTransport({ host: cfg.smtp.host, port: cfg.smtp.port, secure: cfg.smtp.port === 465, auth: { user: cfg.smtp.user, pass: cfg.smtp.pass } });
   return tx;
 }
+function parseSender(from) {
+  const m = String(from || '').match(/^\s*"?([^"<]+?)"?\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1].trim(), email: m[2].trim() } : { name: 'MargDrishti', email: String(from).trim() };
+}
+async function sendViaBrevo({ to, subject, text, html, attachments }) {
+  const body = {
+    sender: parseSender(cfg.smtp.from),
+    to: [{ email: to }],
+    subject,
+    textContent: text,
+    ...(html ? { htmlContent: html } : {}),
+    ...(attachments?.length ? {
+      attachment: attachments.map(a => ({ name: a.filename, content: Buffer.from(a.content).toString('base64') }))
+    } : {})
+  };
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': cfg.brevoApiKey, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!r.ok) {
+    const err = await r.text().catch(() => '');
+    throw new Error(`Brevo API ${r.status}: ${err}`);
+  }
+  return r.json().catch(() => ({ ok: true }));
+}
 async function send({ to, subject, text, html, attachments }) {
-  if (!configured()) {
-    if (cfg.isProd) throw new Error('SMTP is not configured');
+  if (cfg.brevoApiKey) return sendViaBrevo({ to, subject, text, html, attachments });
+  if (!smtpConfigured()) {
+    if (cfg.isProd) throw new Error('Email is not configured (set BREVO_API_KEY or SMTP_*)');
     console.log(`\n[DEV EMAIL - SMTP not configured]\nTo: ${to}\nSubject: ${subject}\n${text}\n`);
     return { dev: true };
   }

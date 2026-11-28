@@ -62,7 +62,7 @@ Edit `backend/.env`:
 
 | Variable | Meaning |
 |---|---|
-| `MONGODB_URI` | `mongodb://127.0.0.1:27017/margdrishti` (or your Atlas URI) |
+| `MONGODB_URI` | Local development: `mongodb://127.0.0.1:27017/margdrishti`. For deployment, set your hosted MongoDB/Atlas URI in the backend host's environment. |
 | `JWT_SECRET`, `SESSION_SECRET` | two different long random strings (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) |
 | `APP_URL` / `CORS_ORIGINS` | `http://localhost:3000` (use **localhost**, not 127.0.0.1, everywhere) |
 | `API_PUBLIC_URL` | `http://localhost:5000` |
@@ -78,6 +78,8 @@ npm run seed        # creates demo users; loads wards when the reference CSV is 
 npm run dev         # API on http://localhost:5000  (check /api/health -> {"ok":true,"db":true})
 npm test            # optional: 12 tests
 ```
+`npm run seed` uses the same `MONGODB_URI` as the API and creates demo accounts (not your real staff list). For production, set the backend host's `MONGODB_URI` to your Atlas connection string and run the seed command once with that same URI. Never use `127.0.0.1` for a hosted database: it points to the backend host itself. Create additional staff through the admin `POST /api/admin/users` endpoint.
+
 Demo logins (change them!): `admin@margdrishti.local` / `Admin@12345` · `inspector@margdrishti.local` and `ward@margdrishti.local` / `Staff@12345`. `SEED_ADMIN_PASSWORD` and `SEED_STAFF_PASSWORD` in `backend/.env` override these defaults. The demo ward officer covers the Rohini-zone wards when ward data is available.
 
 ## 4. Frontend (terminal C)
@@ -129,7 +131,7 @@ Put a real ward GeoJSON at `data/delhi-wards.geojson` and set `WARD_GEOJSON_NO_P
 | `413` on upload | file over the limit (images 15 MB, videos 80 MB; `MAX_*_MB`). |
 
 ## Deployment (no Docker)
-MongoDB Atlas for the database · backend on any Node host (set `NODE_ENV=production`, strong secrets, `STORAGE_DRIVER=cloudinary`, SMTP, `CORS_ORIGINS`, and for a different frontend domain `COOKIE_SAMESITE=none` over HTTPS) · AI service on a Python host with ≥2 GB RAM (`uvicorn app:app --host 0.0.0.0 --port 8000`) · frontend on Vercel/Node (`NEXT_PUBLIC_API_URL`). Before going live: change seeded passwords and set a real contact email in `backend/src/utils/geo.js` (Nominatim policy) and `frontend/app/about`.
+MongoDB Atlas for the database · backend on any Node host (set `NODE_ENV=production`, `MONGODB_URI` to the Atlas URI, strong secrets, `STORAGE_DRIVER=cloudinary`, SMTP, `CORS_ORIGINS`, and for a different frontend domain `COOKIE_SAMESITE=none` over HTTPS) · AI service on a Python host with ≥2 GB RAM (`uvicorn app:app --host 0.0.0.0 --port 8000`) · frontend on Vercel/Node (`NEXT_PUBLIC_API_URL`). A failed Atlas connection must be fixed at its source; the local URI is only for local development and is not a production fallback. Before going live: change seeded passwords and set a real contact email in `backend/src/utils/geo.js` (Nominatim policy) and `frontend/app/about`.
 
 ## Known limitations
 Model recall is low; severity is a 2-D-area estimate (no depth); video counts are heuristic; road authority is the ward default unless corrected; no repair-team/authority CRUD screens (team name is free text); frontend uses plain React state rather than Shadcn/RHF/TanStack Query.
