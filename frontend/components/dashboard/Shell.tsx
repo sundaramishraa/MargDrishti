@@ -109,7 +109,7 @@ export default function Shell({
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <AccessibilityBar />
+        <AccessibilityBar hideThemeToggle />
         <main id="main" className="min-w-0 flex-1 p-4 md:p-6 lg:p-8">
           <div className="mb-4 flex items-center justify-between md:hidden bg-white p-3 rounded shadow-sm border">
             <span className="text-xs font-semibold text-slate-800 truncate">{user.name}</span>

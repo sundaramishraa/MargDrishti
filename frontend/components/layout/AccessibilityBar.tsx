@@ -24,7 +24,7 @@ type FontSize = 'normal' | 'small' | 'large' | 'xl';
 
 const FONT_SIZES: FontSize[] = ['normal', 'small', 'large', 'xl'];
 
-export default function AccessibilityBar() {
+export default function AccessibilityBar({ hideThemeToggle = false }: { hideThemeToggle?: boolean }) {
   const [fontSize, setFontSize] = useState<FontSize>('normal');
   const [contrast, setContrast] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
@@ -72,7 +72,7 @@ export default function AccessibilityBar() {
     );
 
     document.documentElement.classList.toggle('high-contrast', savedContrast);
-    document.documentElement.classList.toggle('dark', savedDark);
+    document.documentElement.classList.toggle('dark', hideThemeToggle ? false : savedDark);
     applyFont(validFont);
 
     const activeLang = LANGUAGES.some((item) => item.code === savedLang)
@@ -286,24 +286,26 @@ export default function AccessibilityBar() {
           </div>
 
           {/* Dark / Light Mode */}
-          <button
-            type="button"
-            onClick={toggleDarkMode}
-            className="flex items-center gap-1.5 rounded bg-[#12355b] px-2 py-0.5 text-[11px] text-slate-300 transition-colors hover:bg-[#1a4474] hover:text-white"
-            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            aria-pressed={darkMode} 
-          >
-            {darkMode ? (
-              <Sun size={12} className="text-amber-400" />
-            ) : (
-              <Moon size={12} className="text-blue-200" />
-            )}
+          {!hideThemeToggle && (
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              className="flex items-center gap-1.5 rounded bg-[#12355b] px-2 py-0.5 text-[11px] text-slate-300 transition-colors hover:bg-[#1a4474] hover:text-white"
+              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={darkMode}
+            >
+              {darkMode ? (
+                <Sun size={12} className="text-amber-400" />
+              ) : (
+                <Moon size={12} className="text-blue-200" />
+              )}
 
-            <span className="hidden sm:inline">
-              {darkMode ? 'Light' : 'Dark'}
-            </span>
-          </button>
+              <span className="hidden sm:inline">
+                {darkMode ? 'Light' : 'Dark'}
+              </span>
+            </button>
+          )}
 
           {/* High Contrast */}
           <button
