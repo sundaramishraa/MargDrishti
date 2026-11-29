@@ -119,15 +119,18 @@ function Overview() {
   // ── Load all complaint records (backend + localStorage citizen + inspector) ──
   const [allRecords, setAllRecords] = useState<any[]>([]);
   const [apiData, setApiData] = useState<any>(null);
+  const [liveItems, setLiveItems] = useState<any[]>([]);
+  const [localItems, setLocalItems] = useState<any[]>([]);
 
   useEffect(() => {
     // 1. Try live API
     api('/api/admin/dashboard').then(setApiData).catch(() => setApiData(null));
+    api<{ items: any[] }>('/api/admin/complaints?limit=500')
+      .then((r) => setLiveItems(r.items || []))
+      .catch(() => setLiveItems([]));
 
-    // 2. Merge DEMO + citizen localStorage + inspector localStorage
-    const loadAll = () => {
-      const demo = [...DEMO_CITIZEN_RECORDS];
-
+    // 2. Load citizen localStorage + inspector localStorage
+    const loadLocal = () => {
       // citizen complaints from localStorage
       let citizen: any[] = [];
       try { citizen = JSON.parse(localStorage.getItem('margdrishti_citizen_complaints') || '[]'); } catch (_) {}
@@ -154,18 +157,24 @@ function Overview() {
         });
       } catch (_) {}
 
-      const existingIds = new Set(demo.map((r) => r.ticketId));
-      const fresh = [...citizen, ...inspector].filter((r) => !existingIds.has(r.ticketId));
-      const merged = [...fresh, ...demo].sort(
-        (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
-      );
-      setAllRecords(merged);
+      setLocalItems([...citizen, ...inspector]);
     };
 
-    loadAll();
-    window.addEventListener('storage', loadAll);
-    return () => window.removeEventListener('storage', loadAll);
+    loadLocal();
+    window.addEventListener('storage', loadLocal);
+    return () => window.removeEventListener('storage', loadLocal);
   }, []);
+
+  useEffect(() => {
+    const mergedMap = new Map<string, any>();
+    [...DEMO_CITIZEN_RECORDS, ...localItems, ...liveItems].forEach((r) => {
+      if (r?.ticketId) mergedMap.set(r.ticketId, r);
+    });
+    const merged = Array.from(mergedMap.values()).sort(
+      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    );
+    setAllRecords(merged);
+  }, [liveItems, localItems]);
 
   if (!allRecords.length && !apiData) return <Empty text="Loading NCR road monitoring metrics…" />;
 
