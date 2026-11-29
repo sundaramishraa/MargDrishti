@@ -636,9 +636,27 @@ function ComplaintsTab({ inspectors }: { inspectors: OfficialInspector[] }) {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  // Load inspector-submitted report tickets from localStorage and merge them in
+  const [apiRecords, setApiRecords] = useState<any[]>([]);
+  const [localRecords, setLocalRecords] = useState<any[]>([]);
+
+  const fetchLive = useCallback(() => {
+    api<{ items: any[] }>('/api/admin/complaints?limit=500')
+      .then((r) => {
+        const normalized = (r.items || []).map((c: any) => ({
+          ...c,
+          roadName: c.roadName || c.address?.line || c.address?.locality || 'Road Damage Report',
+          city: c.city || c.address?.city || 'Delhi',
+          source: c.source || 'citizen',
+        }));
+        setApiRecords(normalized);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Load live backend complaints + localStorage tickets and merge with demo records
   useEffect(() => {
-    const merge = () => {
+    fetchLive();
+    const loadLocal = () => {
       try {
         // ── Inspector survey tickets ──────────────────────────────────────────
         const storedReports: any[] = JSON.parse(localStorage.getItem('margdrishti_submitted_reports') || '[]');
@@ -651,29 +669,27 @@ function ComplaintsTab({ inspectors }: { inspectors: OfficialInspector[] }) {
 
         // ── Citizen complaints ────────────────────────────────────────────────
         const citizenTickets: any[] = JSON.parse(localStorage.getItem('margdrishti_citizen_complaints') || '[]');
-
-        const allNew = [...inspectorTickets, ...citizenTickets];
-        if (!allNew.length) return;
-
-        setData(() => {
-          const existingIds = new Set(DEMO_CITIZEN_RECORDS.map((r: any) => r.ticketId));
-          const fresh = allNew.filter((c) => !existingIds.has(c.ticketId));
-
-          // Merge fresh on top of demo data, then sort entire list newest-first
-          const merged = [...fresh, ...DEMO_CITIZEN_RECORDS];
-          merged.sort((a, b) => {
-            const da = new Date(a.createdAt || a.timestamp || 0).getTime();
-            const db = new Date(b.createdAt || b.timestamp || 0).getTime();
-            return db - da; // descending — newest first
-          });
-          return merged;
-        });
+        setLocalRecords([...inspectorTickets, ...citizenTickets]);
       } catch (_) { /* storage unavailable */ }
     };
-    merge();
-    window.addEventListener('storage', merge);
-    return () => window.removeEventListener('storage', merge);
-  }, []);
+    loadLocal();
+    window.addEventListener('storage', loadLocal);
+    return () => window.removeEventListener('storage', loadLocal);
+  }, [fetchLive]);
+
+  useEffect(() => {
+    const mergedMap = new Map<string, any>();
+    // Order of precedence: live MongoDB records > localStorage > demo records
+    [...DEMO_CITIZEN_RECORDS, ...localRecords, ...apiRecords].forEach((r) => {
+      if (r?.ticketId) mergedMap.set(r.ticketId, r);
+    });
+    const merged = Array.from(mergedMap.values()).sort((a, b) => {
+      const da = new Date(a.createdAt || a.timestamp || 0).getTime();
+      const db = new Date(b.createdAt || b.timestamp || 0).getTime();
+      return db - da;
+    });
+    setData(merged);
+  }, [apiRecords, localRecords]);
 
   const filtered = data.filter((c: any) => {
     if (flt.status && c.status !== flt.status) return false;
@@ -767,7 +783,7 @@ function ComplaintsTab({ inspectors }: { inspectors: OfficialInspector[] }) {
             onChange={(e) => setFlt({ ...flt, status: e.target.value })}
           >
             <option value="">All Statuses</option>
-            {['Submitted', 'Verified', 'Assigned to Repair Team', 'Repair In Progress', 'Awaiting Verification', 'Resolved'].map((s) => (
+            {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -909,8 +925,12 @@ function ComplaintsTab({ inspectors }: { inspectors: OfficialInspector[] }) {
         <Drawer
           c={{
             ...sel,
-            location: { coordinates: [sel.location?.lng || 77.209, sel.location?.lat || 28.6139] },
-            address: { line: sel.roadName, city: sel.city }
+            location: sel.location?.coordinates
+              ? sel.location
+              : { coordinates: [sel.location?.lng || 77.209, sel.location?.lat || 28.6139] },
+            address: sel.address?.line || sel.address?.city
+              ? sel.address
+              : { line: sel.roadName, city: sel.city }
           }}
           onClose={() => setSel(null)}
         >
@@ -932,7 +952,7 @@ function ComplaintsTab({ inspectors }: { inspectors: OfficialInspector[] }) {
               {sel.description && <p className="text-emerald-600 dark:text-emerald-400 mt-1 italic">&quot;{sel.description}&quot;</p>}
             </div>
           )}
-          <ComplaintPanel c={sel} inspectors={inspectors} reload={() => {}} />
+          <ComplaintPanel c={sel} inspectors={inspectors} reload={fetchLive} />
         </Drawer>
       )}
     </div>
